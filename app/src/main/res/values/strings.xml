@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FitnessTracker</string>
+    <string name="description">Нажимая на кнопку, вы соглашаетесь с политикой конфиденциальности и обработки персональных данных, а также принимаете пользовательское соглашение</string>
+</resources>
