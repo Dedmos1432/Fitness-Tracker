@@ -20,4 +20,8 @@ interface ActivityDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addActivity(activity: ActivityDbModel)
 
+
+    @Query("UPDATE activities set comments = :comment WHERE id =:id ")
+    suspend fun setComments(comment: String, id: Int)
+
 }

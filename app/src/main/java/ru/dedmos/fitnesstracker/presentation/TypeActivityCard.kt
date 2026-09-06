@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ActivityTypeCard(
     onClick: () -> Unit,
-    isSelected: Boolean = false,
+    isSelectedType: ActivityType,
     modifier: Modifier = Modifier,
-    type: String
+    type: ActivityType
 ) {
     Row(
         modifier = modifier
@@ -36,8 +36,8 @@ fun ActivityTypeCard(
             .height(104.dp)
             .clip(RoundedCornerShape(14.dp))
             .border(
-                width = if (isSelected) 2.dp else 1.dp,
-                color = if (isSelected) {
+                width = if (isSelectedType.equals(type) ) 2.dp else 1.dp,
+                color = if (isSelectedType.equals(type)) {
                     Color(0xFF4D00FF)
                 } else {
                     Color(0xFFE0E0E0)
@@ -51,7 +51,7 @@ fun ActivityTypeCard(
         horizontalArrangement = Arrangement.Center
     ) {
         Text(
-            text = type,
+            text = type.type,
             fontWeight = FontWeight.W400,
             fontSize = 16.sp,
             lineHeight = 24.sp

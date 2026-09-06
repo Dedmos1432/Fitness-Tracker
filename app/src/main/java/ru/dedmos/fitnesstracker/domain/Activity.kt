@@ -1,12 +1,14 @@
 package ru.dedmos.fitnesstracker.domain
 
+import ru.dedmos.fitnesstracker.presentation.ActivityType
+
 data class Activity(
     val id: Int,
-    val distant: Long,
+    val distant: Double,
     val timer: Long,
-    val start: Long,
-    val finish: Long,
+    val start: String,
+    val finish: String,
     val createdAt: Long,
-    val type: String,
-    val comments: List<String>
+    val type: ActivityType,
+    var comments: String = ""
 )

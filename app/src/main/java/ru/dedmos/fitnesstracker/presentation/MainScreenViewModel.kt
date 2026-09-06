@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import ru.dedmos.fitnesstracker.domain.Activity
+import ru.dedmos.fitnesstracker.domain.UseCases.GetActivityUseCase
 import ru.dedmos.fitnesstracker.domain.UseCases.GetAllActivityUseCase
 import javax.inject.Inject
 
@@ -16,6 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
     private val getAllActivity: GetAllActivityUseCase,
+    private val getActivity: GetActivityUseCase
 
 ) : ViewModel()
 {
@@ -37,4 +39,6 @@ class MainScreenViewModel @Inject constructor(
             }
             .launchIn(viewModelScope)
     }
+
+
 }

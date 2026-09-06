@@ -7,10 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import ru.dedmos.fitnesstracker.data.ActivityService
+import ru.dedmos.fitnesstracker.presentation.ActivityInfoScreen.InfoScreen
 import ru.dedmos.fitnesstracker.presentation.MainScreen
 import ru.dedmos.fitnesstracker.presentation.MapScreen
 import ru.dedmos.fitnesstracker.presentation.RegistrationScreen
 import ru.dedmos.fitnesstracker.presentation.StartScreen
+import ru.dedmos.fitnesstracker.presentation.navigation.NavGraph
 import ru.dedmos.fitnesstracker.presentation.ui.theme.FitnessTrackerTheme
 
 @AndroidEntryPoint
@@ -20,7 +22,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FitnessTrackerTheme {
-                MapScreen()
+                NavGraph()
+
 
             }
         }

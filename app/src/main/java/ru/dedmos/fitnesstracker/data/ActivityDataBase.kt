@@ -7,7 +7,7 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [ActivityDbModel::class],
-    version = 2,
+    version = 11,
     exportSchema = false
 )
 @TypeConverters(Converter::class)

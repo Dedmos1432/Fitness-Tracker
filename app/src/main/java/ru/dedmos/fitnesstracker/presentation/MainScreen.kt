@@ -2,6 +2,8 @@
 
 package ru.dedmos.fitnesstracker.presentation
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,16 +13,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,8 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 
 private val AccentBlue = Color(0xFF007AFF)
 
@@ -42,15 +43,17 @@ private val AccentBlue = Color(0xFF007AFF)
 fun MainScreen(
     modifier: Modifier = Modifier,
     viewModel: MainScreenViewModel = hiltViewModel(),
-    openActivity: () -> Unit,
+    openActivity: (Int) -> Unit,
     addActivity: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
 
     Scaffold(
         modifier = modifier,
+        containerColor = Color.White,
         topBar = {
             TopAppBar(
+                colors =TopAppBarDefaults.topAppBarColors(containerColor = Color.White) ,
                 title = {
                     Text(
                         modifier = Modifier.fillMaxWidth(),
@@ -91,30 +94,45 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            if(state.activities.isNotEmpty()){
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(20f),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    state.activities.forEach {
+                        item (it.id){
+                            ActivityCard(activity = it,
+                                onClick = openActivity
+                            )
+                        }
 
+                    }
+                }
+
+            }else{
+                Spacer(modifier = Modifier.weight(1f))
+
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Время потренить",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Нажимай на кнопку ниже и начинаем трекать активность",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.W400,
+                    textAlign = TextAlign.Center
+                )
+
+
+                Spacer(modifier = Modifier.weight(1f))
+            }
             Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = "Время потренить",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = "Нажимай на кнопку ниже и начинаем трекать активность",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.W400,
-                textAlign = TextAlign.Center
-            )
-
-
-            Spacer(modifier = Modifier.weight(1f))
-
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -124,7 +142,7 @@ fun MainScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
             ) {
                 Text(
-                    modifier = Modifier.padding(vertical = 14.dp),
+                    modifier = Modifier.padding(vertical = 7.dp),
                     text = "Старт",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.W400
