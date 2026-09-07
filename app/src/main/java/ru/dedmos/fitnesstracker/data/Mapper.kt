@@ -13,7 +13,8 @@ fun ActivityDbModel.toEntity() : Activity{
         finish = finish,
         createdAt = createdAt,
         comments = comments,
-        type = type
+        type = type,
+        userId = userId
     )
 }
 
@@ -26,7 +27,8 @@ fun Activity.toDbModel(): ActivityDbModel{
         finish = finish,
         createdAt = createdAt,
         comments = comments,
-        type = type
+        type = type,
+        userId = userId
     )
 
 }
@@ -51,8 +53,7 @@ fun User.toEntity(): UserDbModel {
         login = login,
         name = name,
         password = password,
-        male = male,
-        active = active,
+        male = male
     )
 }
 
@@ -62,8 +63,7 @@ fun UserDbModel.toDbModel(): User{
         login = login,
         name = name,
         password = password,
-        male = male,
-        active = active
+        male = male
     )
 
 }

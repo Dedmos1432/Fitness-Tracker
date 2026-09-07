@@ -11,6 +11,7 @@ class AddActivityUseCase  @Inject constructor(
 )
 {
     suspend operator fun invoke(distant: Double,
+                                userId: Int,
                                 timer: Long,
                                 start: String,
                                 finish: String,
@@ -24,7 +25,8 @@ class AddActivityUseCase  @Inject constructor(
             finish = finish,
             createdAt = createdAt,
             type = type,
-            comments = comments
+            comments = comments,
+            userId = userId
         )
     }
 

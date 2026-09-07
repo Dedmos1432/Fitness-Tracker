@@ -105,7 +105,8 @@ class MapScreenViewModel @Inject constructor(
                             finish = endTime,
                             createdAt = System.currentTimeMillis(),
                             type = (_state.value as DoActivity).type,
-                            comments = ""
+                            comments = "",
+                            userId = 1
                         )
 
                     }

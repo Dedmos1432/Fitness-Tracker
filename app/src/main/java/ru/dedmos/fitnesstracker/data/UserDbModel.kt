@@ -2,26 +2,21 @@ package ru.dedmos.fitnesstracker.data
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import ru.dedmos.fitnesstracker.domain.Male
 
 @Entity(
     tableName = "users",
-    foreignKeys =[
-        ForeignKey(
-            entity = ActivityDbModel::class,
-            parentColumns =["id"],
-            childColumns =["id"],
-            onDelete = ForeignKey.CASCADE
-        )
+    indices = [
+        Index(value = ["login"], unique = true)
     ]
-)
+    )
 data class UserDbModel(
     @PrimaryKey(autoGenerate = true)
-    val id: Int,
+    val id: Int = 0,
     val login: String,
     val name: String,
     val password: String,
     val male: Male,
-    val active: Boolean = false
 )

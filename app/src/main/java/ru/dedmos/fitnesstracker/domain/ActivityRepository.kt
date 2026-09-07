@@ -5,11 +5,13 @@ import ru.dedmos.fitnesstracker.presentation.ActivityType
 
 interface ActivityRepository {
 
-    fun  getAllActivity(): Flow<List<Activity>>
+    fun  getAllActivity(userId: Int): Flow<List<Activity>>
 
     suspend fun getActivity(id : Int) : Activity
 
-    suspend fun addActivity(distant: Double,
+    suspend fun addActivity(
+                            userId: Int,
+                            distant: Double,
                             timer: Long,
                             start: String,
                             finish: String,
@@ -18,4 +20,16 @@ interface ActivityRepository {
                             comments: String = "")
 
     suspend fun setComments(comments: String, id: Int)
+
+
+    suspend fun logout()
+    fun getCurrentUser() : Flow<User?>
+    suspend fun addUser(user: User)
+    suspend fun getUserById(id: Int): User
+    suspend fun getUserByLogin(login: String) : User?
+
+    suspend fun login(
+        login: String,
+        password: String
+    ): User?
 }

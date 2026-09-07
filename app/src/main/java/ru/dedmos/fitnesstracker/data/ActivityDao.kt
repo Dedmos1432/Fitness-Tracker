@@ -11,8 +11,8 @@ import ru.dedmos.fitnesstracker.domain.Activity
 interface ActivityDao {
 
     @Transaction
-    @Query("SELECT * FROM activities ORDER BY createdAt")
-    fun getAllActivity(): Flow<List<ActivityDbModel>>
+    @Query("SELECT * FROM activities WHERE userId = :userId ORDER BY createdAt")
+    fun getAllActivity(userId: Int): Flow<List<ActivityDbModel>>
 
     @Query("SELECT * FROM activities WHERE id = :id")
     suspend fun getActivity(id: Int): ActivityDbModel

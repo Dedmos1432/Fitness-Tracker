@@ -8,16 +8,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import ru.dedmos.fitnesstracker.data.UserRepositoryImpl
 import ru.dedmos.fitnesstracker.domain.Activity
 import ru.dedmos.fitnesstracker.domain.UseCases.GetActivityUseCase
 import ru.dedmos.fitnesstracker.domain.UseCases.GetAllActivityUseCase
+import ru.dedmos.fitnesstracker.domain.UserRepository
 import javax.inject.Inject
 
 
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
     private val getAllActivity: GetAllActivityUseCase,
-    private val getActivity: GetActivityUseCase
 
 ) : ViewModel()
 {
@@ -31,7 +32,7 @@ class MainScreenViewModel @Inject constructor(
 
     init {
 
-        getAllActivity()
+        getAllActivity(1)
             .onEach {activities ->
                 _state.update {
                     it.copy(activities = activities)

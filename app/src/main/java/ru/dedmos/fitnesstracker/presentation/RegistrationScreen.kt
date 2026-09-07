@@ -2,6 +2,7 @@
 
 package ru.dedmos.fitnesstracker.presentation
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,8 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,33 +39,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ru.dedmos.fitnesstracker.R
+import ru.dedmos.fitnesstracker.domain.Male
 
 @Composable
 fun RegistrationScreen(
     modifier: Modifier = Modifier,
-    onBack: ()->Unit,
-    successRegistration: ()->Unit
+    onBack: ()->Unit = {},
+    successRegistration: ()->Unit = {},
+    viewModel: RegistrationViewModel = hiltViewModel()
 ){
 
-    val v = remember { mutableStateOf("") }
-    val gender = listOf("Женский", "Мужской")
+
+    val gender = listOf(Male.WOMAN,Male.MAN)
     var expanded by remember { mutableStateOf(false) }
     var selectedGender  by remember { mutableStateOf("Выберите") }
     var topButtonPadding by remember { mutableStateOf(50.dp) }
+
+
     if(expanded){
         topButtonPadding = 150.dp
     }else{
         topButtonPadding = 50.dp
     }
 
-    Scaffold(
+    val state = viewModel.state.collectAsState()
+
+    val equalsPassword =state.value.equalsPassword
+
+        Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
@@ -107,8 +120,10 @@ fun RegistrationScreen(
                 ) {
                     TextField(
                         modifier = modifier.fillMaxWidth(),
-                        onValueChange = {},
-                        value = "",
+                        onValueChange = {
+                            viewModel.processCommands(RegistrationCommands.InputLogin(it))
+                        },
+                        value = state.value.login,
                         placeholder = {
                             Text(
                                 text = "Логин"
@@ -123,8 +138,10 @@ fun RegistrationScreen(
                     )
                     TextField(
                         modifier = modifier.fillMaxWidth(),
-                        onValueChange = {},
-                        value = "",
+                        onValueChange = {
+                            viewModel.processCommands(RegistrationCommands.InputName(it))
+                        },
+                        value = state.value.name,
                         placeholder = {
                             Text(
                                 text = "Имя или никнейм"
@@ -139,8 +156,10 @@ fun RegistrationScreen(
                     )
                     TextField(
                         modifier = modifier.fillMaxWidth(),
-                        onValueChange = {},
-                        value = "",
+                        onValueChange = {
+                            viewModel.processCommands(RegistrationCommands.InputPassword(it))
+                        },
+                        value = state.value.password,
                         placeholder = {
                             Text(
                                 text = "Пароль"
@@ -155,13 +174,17 @@ fun RegistrationScreen(
                     )
                     TextField(
                         modifier = modifier.fillMaxWidth(),
-                        onValueChange = {},
-                        value = "",
+                        onValueChange = {
+                            viewModel.processCommands(RegistrationCommands.InputRepeatPassword(it))
+
+                        },
+                        value = state.value.repeatPassword,
                         placeholder = {
                             Text(
                                 text = "Повторите пароль"
                             )
                         },
+                        isError = state.value.equalsPassword,
                         shape = RoundedCornerShape(8.dp),
                         colors = TextFieldDefaults.colors(
                             focusedIndicatorColor = Color.Transparent,
@@ -169,6 +192,13 @@ fun RegistrationScreen(
 
                             )
                     )
+                    if (!state.value.equalsPassword) {
+                        Text(
+                            text = "Пароли не совпадают",
+                            color = Color.Red,
+                            fontSize = 14.sp
+                        )
+                    }
 
                 }
                 Spacer(modifier = Modifier.height(24.dp))
@@ -183,7 +213,7 @@ fun RegistrationScreen(
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
-                    Box() {
+                    Box {
                         Text(
                             modifier = Modifier
                                 .clickable(
@@ -204,10 +234,11 @@ fun RegistrationScreen(
                         ) {
                             gender.forEach {
                                 DropdownMenuItem(
-                                    text = {Text(text = it)},
+                                    text = {Text(text = it.type)},
                                     onClick = {
                                         expanded = false
-                                        selectedGender = it
+                                        selectedGender = it.type
+                                        viewModel.processCommands(RegistrationCommands.SelectMale(it))
                                     }
                                 )
                             }
@@ -219,7 +250,9 @@ fun RegistrationScreen(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .fillMaxWidth(),
-                    onClick = successRegistration,
+                    onClick = {
+                        viewModel.processCommands(RegistrationCommands.Continue)
+                    },
                     shape = RoundedCornerShape(15.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
                 ) {

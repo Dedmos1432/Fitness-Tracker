@@ -9,7 +9,7 @@ class GetAllActivityUseCase @Inject constructor(
     private val repo: ActivityRepository
 )
 {
-    operator fun invoke() : Flow<List<Activity>>{
-        return repo.getAllActivity()
+    operator fun invoke(userId: Int) : Flow<List<Activity>>{
+        return repo.getAllActivity(userId)
     }
 }
