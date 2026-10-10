@@ -1,179 +1,123 @@
 package ru.dedmos.fitnesstracker.presentation.navigation
 
-import android.os.Bundle
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation.NavGraph
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.map
-import ru.dedmos.fitnesstracker.data.DataStoreManager
-import ru.dedmos.fitnesstracker.data.dataStore
-import ru.dedmos.fitnesstracker.domain.UseCases.GetCurrentUserUseCase
-import ru.dedmos.fitnesstracker.presentation.ActivityInfoScreen.InfoScreen
-import ru.dedmos.fitnesstracker.presentation.LoginScreen
-import ru.dedmos.fitnesstracker.presentation.MainScreen
-import ru.dedmos.fitnesstracker.presentation.MapScreen
-import ru.dedmos.fitnesstracker.presentation.RegistrationScreen
-import ru.dedmos.fitnesstracker.presentation.StartScreen
+import androidx.navigation.navArgument
+import ru.dedmos.fitnesstracker.presentation.activityinfo.InfoScreen
+import ru.dedmos.fitnesstracker.presentation.activitylist.MainScreen
+import ru.dedmos.fitnesstracker.presentation.auth.AuthViewModel
+import ru.dedmos.fitnesstracker.presentation.auth.LoginScreen
+import ru.dedmos.fitnesstracker.presentation.auth.RegistrationScreen
+import ru.dedmos.fitnesstracker.presentation.auth.StartScreen
+import ru.dedmos.fitnesstracker.presentation.map.MapScreen
 import ru.dedmos.fitnesstracker.presentation.profile.ChangePasswordScreen
 import ru.dedmos.fitnesstracker.presentation.profile.ProfileScreen
-import javax.inject.Inject
 
 @Composable
-fun NavGraph(
-    authViewModel: AuthViewModel = hiltViewModel()
-){
+fun NavGraph(authViewModel: AuthViewModel = hiltViewModel()) {
     val navController = rememberNavController()
+    val currentLogin by authViewModel.currentLogin.collectAsState()
 
-
-    val login by authViewModel.login.collectAsState()
-
-    val startDestination =
-        if (login.isEmpty()) {
-            Screen.StartScreen.route
-        } else {
-            Screen.Main.route
-        }
     NavHost(
         navController = navController,
-        startDestination = startDestination
-    ){
-
-
-        composable(Screen.ChangePasswordScreen.route) {
-            ChangePasswordScreen(
-                onBack = {
-                    navController.popBackStack()
-                },
-                apply = {
-                    navController.popBackStack()
-                }
-            )
-
-        }
-
-        composable(Screen.ProfileScreen.route) {
-            ProfileScreen(
-                afterSave = {
-                    navController.popBackStack()
-                },
-                logout = {
-                    navController.popBackStack()
-                },
-                toMain = {
-                    navController.popBackStack()
-                },
-                toChangePassword = {
-                    navController.navigate(Screen.ChangePasswordScreen.route)
-                }
-            )
-        }
-
-
-        composable(Screen.StartScreen.route){
+        startDestination = if (currentLogin.isNullOrBlank()) Screen.Start.route else Screen.Main.route
+    ) {
+        composable(Screen.Start.route) {
             StartScreen(
-                onRegistration = {
-                    navController.navigate(Screen.RegistrationScreen.route)
-                },
-                onLogIn = {
-                    navController.navigate(Screen.LogIn.route)
-                }
+                onRegistration = navController::navigateToRegistration,
+                onLogin = navController::navigateToLogin
             )
-
         }
 
-        composable(Screen.LogIn.route){
+        composable(Screen.Login.route) {
             LoginScreen(
-                finish ={
-                    navController.navigate(Screen.Main.route){
-                        popUpTo(Screen.StartScreen.route){
-                            inclusive = true
-                        }
-                        launchSingleTop = true
-                    }
-                },
-                onBack = {
-                    navController.popBackStack()
-
-                }
+                onBack = navController::popBackStack,
+                onLoggedIn = navController::navigateToMainClearingBackStack
             )
         }
 
-
-        composable(Screen.Main.route){
-            MainScreen(
-                addActivity ={
-                    navController.navigate(Screen.DoActivity.route)
-                },
-                openActivity = {navController.navigate(Screen.InfoActivity.createRoute(it))},
-                toProfile = {navController.navigate(Screen.ProfileScreen.route)}
-            )
-        }
-        composable(Screen.DoActivity.route){
-            MapScreen(
-                onBack = {navController.popBackStack()}
-            )
-        }
-        composable(Screen.InfoActivity.route) {
-            val activityId = Screen.InfoActivity.getActivityId(it.arguments)
-            InfoScreen(
-                activityId = activityId,
-                back = {navController.popBackStack()}
-            )
-        }
-
-        composable(Screen.RegistrationScreen.route){
+        composable(Screen.Registration.route) {
             RegistrationScreen(
-                successRegistration = {
-                    navController.navigate(Screen.Main.route){
-                        popUpTo(Screen.StartScreen.route){
-                            inclusive = true
-                        }
-                        launchSingleTop = true
-                    }
-                },
-                onBack = {
-                    navController.popBackStack()
-                }
+                onBack = navController::popBackStack,
+                onRegistered = navController::navigateToMainClearingBackStack
+            )
+        }
+
+        composable(Screen.Main.route) {
+            MainScreen(
+                onStartActivity = { navController.navigate(Screen.TrackActivity.route) },
+                onActivityClick = { navController.navigate(Screen.ActivityInfo.createRoute(it)) },
+                onOpenProfile = { navController.navigate(Screen.Profile.route) }
+            )
+        }
+
+        composable(Screen.TrackActivity.route) {
+            MapScreen(onBack = navController::popBackStack)
+        }
+
+        composable(
+            route = Screen.ActivityInfo.route,
+            arguments = listOf(navArgument(ARG_ACTIVITY_ID) { type = NavType.IntType })
+        ) { backStackEntry ->
+            InfoScreen(
+                activityId = backStackEntry.arguments?.getInt(ARG_ACTIVITY_ID) ?: 0,
+                onBack = navController::popBackStack
+            )
+        }
+
+        composable(Screen.Profile.route) {
+            ProfileScreen(
+                onSaved = navController::popBackStack,
+                onLoggedOut = navController::navigateToStartClearingBackStack,
+                onOpenChangePassword = { navController.navigate(Screen.ChangePassword.route) },
+                onOpenActivities = navController::popBackStack
+            )
+        }
+
+        composable(Screen.ChangePassword.route) {
+            ChangePasswordScreen(
+                onBack = navController::popBackStack,
+                onApplied = navController::popBackStack
             )
         }
     }
 }
 
-sealed class Screen(val route: String){
+private const val ARG_ACTIVITY_ID = "activity_id"
 
-    data object ChangePasswordScreen: Screen("change_password")
+private fun NavHostController.navigateToLogin() = navigate(Screen.Login.route)
 
-    data object ProfileScreen: Screen("profile")
+private fun NavHostController.navigateToRegistration() = navigate(Screen.Registration.route)
 
-    data object StartScreen: Screen("start")
+/** Логин/регистрация завершены — заменяем весь стек на главный экран. */
+private fun NavHostController.navigateToMainClearingBackStack() = navigate(Screen.Main.route) {
+    popUpTo(Screen.Start.route) { inclusive = true }
+    launchSingleTop = true
+}
 
-    data object LogIn: Screen("login")
+/** Выход из профиля — стек очищается, чтобы кнопкой «назад» нельзя было вернуться внутрь. */
+private fun NavHostController.navigateToStartClearingBackStack() = navigate(Screen.Start.route) {
+    popUpTo(0) { inclusive = true }
+    launchSingleTop = true
+}
 
-    data object Main: Screen("main")
+sealed class Screen(val route: String) {
+    data object Start : Screen("start")
+    data object Login : Screen("login")
+    data object Registration : Screen("registration")
+    data object Main : Screen("main")
+    data object TrackActivity : Screen("track_activity")
+    data object Profile : Screen("profile")
+    data object ChangePassword : Screen("change_password")
 
-    data object DoActivity: Screen("do_activity")
-
-    data object InfoActivity: Screen("info_activity/{activity_id}"){
-
-        fun createRoute(activityId: Int) : String{
-            return "info_activity/$activityId"
-
-        }
-
-        fun getActivityId(arguments: Bundle?): Int{
-            return arguments?.getString("activity_id")?.toInt() ?: 0
-        }
+    data object ActivityInfo : Screen("activity_info/{$ARG_ACTIVITY_ID}") {
+        fun createRoute(activityId: Int): String = "activity_info/$activityId"
     }
-
-    data object RegistrationScreen : Screen("registration")
-
-
 }

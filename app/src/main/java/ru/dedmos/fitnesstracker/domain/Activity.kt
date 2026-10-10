@@ -1,7 +1,5 @@
 package ru.dedmos.fitnesstracker.domain
 
-import ru.dedmos.fitnesstracker.presentation.ActivityType
-
 data class Activity(
     val userId: Int,
     val id: Int,
@@ -11,5 +9,5 @@ data class Activity(
     val finish: String,
     val createdAt: Long,
     val type: ActivityType,
-    var comments: String = ""
+    val comments: String = ""
 )

@@ -1,19 +1,20 @@
 package ru.dedmos.fitnesstracker.domain
 
 import kotlinx.coroutines.flow.Flow
-import ru.dedmos.fitnesstracker.data.UserDbModel
 
 interface UserRepository {
 
+    fun observeCurrentUser(): Flow<User?>
 
-    suspend fun logout()
-    fun getCurrentUser() : Flow<User?>
+    suspend fun getUserById(id: Int): User?
+
+    suspend fun getUserByLogin(login: String): User?
+
     suspend fun addUser(user: User)
-    suspend fun getUserById(id: Int): User
-    suspend fun getUserByLogin(login: String) : User?
 
-    suspend fun login(
-        login: String,
-        password: String
-    ): User?
+    suspend fun updateLogin(login: String, userId: Int)
+
+    suspend fun updateName(name: String, userId: Int)
+
+    suspend fun updatePassword(password: String, userId: Int)
 }

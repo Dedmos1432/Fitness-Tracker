@@ -2,6 +2,7 @@
 
 package ru.dedmos.fitnesstracker.presentation.profile
 
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,38 +30,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
-
 @Composable
 fun ChangePasswordScreen(
     modifier: Modifier = Modifier,
-    onBack: ()-> Unit,
-    apply: ()-> Unit,
+    onBack: () -> Unit,
+    onApplied: () -> Unit,
     viewModel: ChangePasswordViewModel = hiltViewModel()
-){
-    val state = viewModel.state.collectAsState()
-    var isNavBack by remember { mutableStateOf(false) }
+) {
+    val state by viewModel.state.collectAsState()
+    var isNavigatingBack by remember { mutableStateOf(false) }
 
     val handleBack = {
-        if(!isNavBack){
-            isNavBack = true
+        if (!isNavigatingBack) {
+            isNavigatingBack = true
             onBack()
         }
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp),
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     Icon(
-                        modifier = Modifier.clickable{
-                            handleBack()
-                        },
+                        modifier = Modifier.clickable { handleBack() },
                         imageVector = Icons.AutoMirrored.Default.ArrowBack,
                         contentDescription = "back"
                     )
@@ -74,61 +75,63 @@ fun ChangePasswordScreen(
                 }
             )
         }
-    ) {innerPadding->
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(innerPadding)
+    ) { innerPadding ->
+        Column(modifier = Modifier
+            .fillMaxWidth()
+            .padding(innerPadding)
         ) {
-
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = state.value.oldPassword,
-                placeholder = {
-                    Text(
-                        text = "Старый пароль"
-                    )
-                },
+                value = state.oldPassword,
+                placeholder = { Text("Старый пароль") },
+                visualTransformation = PasswordVisualTransformation(),
+                isError = state.error == ChangePasswordError.WrongOldPassword,
                 onValueChange = {
-                    viewModel.processCommand(PasswordCommands.InputOldPassword(it))
+                    viewModel.processCommand(ChangePasswordCommand.InputOldPassword(it))
                 }
             )
             Spacer(modifier = Modifier.height(44.dp))
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = state.value.newPassword,
-                placeholder = {
-                    Text(
-                        text = "Новый пароль"
-                    )
-                },
+                value = state.newPassword,
+                placeholder = { Text("Новый пароль") },
+                visualTransformation = PasswordVisualTransformation(),
                 onValueChange = {
-                    viewModel.processCommand(PasswordCommands.InputNewPassword(it))
+                    viewModel.processCommand(ChangePasswordCommand.InputNewPassword(it))
                 }
             )
             Spacer(modifier = Modifier.height(16.dp))
+
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = state.value.repeatPassword,
-                placeholder = {
-                    Text(
-                        text = "Повторите пароль"
-                    )
-                },
+                value = state.repeatedPassword,
+                placeholder = { Text("Повторите пароль") },
+                visualTransformation = PasswordVisualTransformation(),
+                isError = state.error == ChangePasswordError.PasswordsMismatch,
                 onValueChange = {
-                    viewModel.processCommand(PasswordCommands.RepeatPassword(it))
+                    viewModel.processCommand(ChangePasswordCommand.InputRepeatedPassword(it))
                 }
             )
+
+            val errorText = when (state.error) {
+                ChangePasswordError.WrongOldPassword -> "Неверный старый пароль"
+                ChangePasswordError.PasswordsMismatch -> "Пароли не совпадают"
+                null -> null
+            }
+            if (errorText != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = errorText, color = Color.Red, fontSize = 14.sp)
+            }
+
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
-                modifier = Modifier.align(Alignment.CenterHorizontally).fillMaxWidth(),
-                onClick = {
-                    viewModel.processCommand(PasswordCommands.Save{
-                        apply()
-                    })
-
-                },
-                colors = ButtonDefaults.buttonColors(containerColor =  Color(0xFF007AFF))
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth(),
+                onClick = { viewModel.processCommand(ChangePasswordCommand.Save(onApplied)) },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
             ) {
                 Text(
                     modifier = Modifier.padding(horizontal = 68.dp, vertical = 14.dp),
@@ -138,18 +141,6 @@ fun ChangePasswordScreen(
                     textAlign = TextAlign.Center
                 )
             }
-
-
-
-
-
-
         }
-
     }
-
-
-
-
-
 }
