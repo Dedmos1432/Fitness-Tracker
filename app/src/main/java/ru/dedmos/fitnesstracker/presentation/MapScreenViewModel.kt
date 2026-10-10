@@ -22,6 +22,8 @@ import org.maplibre.android.geometry.LatLng
 import ru.dedmos.fitnesstracker.data.ActivityService
 import ru.dedmos.fitnesstracker.data.TrackManager
 import ru.dedmos.fitnesstracker.domain.UseCases.AddActivityUseCase
+import ru.dedmos.fitnesstracker.domain.UseCases.GetCurrentUserUseCase
+import ru.dedmos.fitnesstracker.domain.User
 import ru.dedmos.fitnesstracker.presentation.States.DoActivity
 import ru.dedmos.fitnesstracker.presentation.States.Initial
 import ru.dedmos.fitnesstracker.utils.DateFormatter
@@ -32,35 +34,58 @@ import kotlin.math.abs
 @HiltViewModel
 class MapScreenViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val addActivity: AddActivityUseCase
+    private val addActivity: AddActivityUseCase,
+    private val getCurrentUser: GetCurrentUserUseCase
 ) : ViewModel() {
     private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
     private val _state = MutableStateFlow<States>(Initial())
     val state = _state.asStateFlow()
     private var timerJob: Job? = null
 
-    init{
-        TrackManager.trackFlow.onEach {point->
-            _state.update { prevState->
-                if(prevState is DoActivity){
-                    val oldPath = prevState.path.apply {
-                        add(LatLng(point.latitude,point.longitude))
+    lateinit var user : User
 
-                    }
-                    var distance = prevState.distance
-                    if(oldPath.isNotEmpty()){
-                        distance = oldPath.last().distanceTo(LatLng(point.latitude, point.longitude))/1000.0
-                    }
-                    prevState.copy(path = oldPath, distance = distance)
-                }else{
-                    prevState
+
+    init {
+
+        viewModelScope.launch {
+            getCurrentUser().collect{
+                if (it != null) {
+                    user = it
+                    Log.d("user", "${user.login} - ${user.id}")
+
                 }
             }
-        }.launchIn(viewModelScope)
+        }
 
 
+        TrackManager.trackFlow
+            .onEach { point ->
+                _state.update { prevState ->
+                    if (prevState is DoActivity) {
+                        val newPoint = LatLng(
+                            point.latitude,
+                            point.longitude
+                        )
+                        val segmentDistance = if (prevState.path.isNotEmpty()) {
+                            prevState.path.last().distanceTo(newPoint)
+                        } else {
+                            0.0
+                        }
+                        val newDistance = prevState.distance + segmentDistance / 1000.0
 
-
+                        val newPath = prevState.path.toMutableList().apply {
+                            add(newPoint)
+                        }
+                        prevState.copy(
+                            path = newPath,
+                            distance = newDistance
+                        )
+                    } else {
+                        prevState
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
 
@@ -106,7 +131,7 @@ class MapScreenViewModel @Inject constructor(
                             createdAt = System.currentTimeMillis(),
                             type = (_state.value as DoActivity).type,
                             comments = "",
-                            userId = 1
+                            userId = user.id
                         )
 
                     }

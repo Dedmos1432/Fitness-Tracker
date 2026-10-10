@@ -24,4 +24,7 @@ interface ActivityDao {
     @Query("UPDATE activities set comments = :comment WHERE id =:id ")
     suspend fun setComments(comment: String, id: Int)
 
+
+
+
 }

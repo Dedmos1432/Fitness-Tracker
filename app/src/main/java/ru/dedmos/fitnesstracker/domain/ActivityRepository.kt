@@ -31,5 +31,9 @@ interface ActivityRepository {
     suspend fun login(
         login: String,
         password: String
-    ): User?
+    )
+    suspend fun setLogin(login: String, id: Int)
+    suspend fun setNickname(name: String,id: Int)
+    suspend fun getAllLogins(): List<String>
+    suspend fun setPassword(password: String, id: Int)
 }

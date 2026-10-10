@@ -53,8 +53,8 @@ import ru.dedmos.fitnesstracker.domain.Male
 @Composable
 fun RegistrationScreen(
     modifier: Modifier = Modifier,
-    onBack: ()->Unit = {},
-    successRegistration: ()->Unit = {},
+    onBack: ()->Unit,
+    successRegistration: ()->Unit,
     viewModel: RegistrationViewModel = hiltViewModel()
 ){
 
@@ -64,6 +64,14 @@ fun RegistrationScreen(
     var selectedGender  by remember { mutableStateOf("Выберите") }
     var topButtonPadding by remember { mutableStateOf(50.dp) }
 
+    var isNavBack by remember {mutableStateOf(false) }
+
+    val handleBAck = {
+        if(!isNavBack){
+            isNavBack = true
+            onBack()
+        }
+    }
 
     if(expanded){
         topButtonPadding = 150.dp
@@ -72,16 +80,15 @@ fun RegistrationScreen(
     }
 
     val state = viewModel.state.collectAsState()
-
-    val equalsPassword =state.value.equalsPassword
-
         Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     Icon(
-                        modifier = Modifier.padding(start = 9.dp),
+                        modifier = Modifier.clickable{
+                            handleBAck()
+                        }.padding(start = 9.dp),
                         imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
                         contentDescription = "back",
                         tint = Color(0xFF007AFF)
@@ -129,13 +136,20 @@ fun RegistrationScreen(
                                 text = "Логин"
                             )
                         },
+                        isError = state.value.errorLogin,
                         shape = RoundedCornerShape(8.dp),
                         colors = TextFieldDefaults.colors(
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
-
                         )
                     )
+                    if (state.value.errorLogin) {
+                        Text(
+                            text = "Такой логин уже существует",
+                            color = Color.Red,
+                            fontSize = 14.sp
+                        )
+                    }
                     TextField(
                         modifier = modifier.fillMaxWidth(),
                         onValueChange = {
@@ -184,7 +198,7 @@ fun RegistrationScreen(
                                 text = "Повторите пароль"
                             )
                         },
-                        isError = state.value.equalsPassword,
+                        isError = !state.value.equalsPassword,
                         shape = RoundedCornerShape(8.dp),
                         colors = TextFieldDefaults.colors(
                             focusedIndicatorColor = Color.Transparent,
@@ -251,7 +265,9 @@ fun RegistrationScreen(
                         .align(Alignment.CenterHorizontally)
                         .fillMaxWidth(),
                     onClick = {
-                        viewModel.processCommands(RegistrationCommands.Continue)
+                        viewModel.processCommands(RegistrationCommands.Continue{
+                            successRegistration()
+                        })
                     },
                     shape = RoundedCornerShape(15.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
@@ -264,10 +280,10 @@ fun RegistrationScreen(
                         textAlign = TextAlign.Center
                     )
                 }
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.weight(1f))
 
                 Text(
-                    modifier = modifier.fillMaxWidth(),
+                    modifier = modifier.fillMaxWidth().padding(bottom = 20.dp),
                     text = stringResource(R.string.description),
                     fontWeight = FontWeight.W400,
                     fontSize = 15.sp,
@@ -275,14 +291,11 @@ fun RegistrationScreen(
                     color = Color(0x993C3C43)
 
                 )
-                Spacer(modifier = Modifier.height(48.dp))
-
                 Icon(
                     painter = painterResource(R.drawable.logo2),
                     contentDescription = ""
                 )
-
-
+                Spacer(modifier = Modifier.weight(1f))
             }
 
 

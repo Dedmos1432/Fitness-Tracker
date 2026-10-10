@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.dedmos.fitnesstracker.domain.Male
+import ru.dedmos.fitnesstracker.domain.UseCases.GetUserByLoginUseCase
 import ru.dedmos.fitnesstracker.domain.UseCases.RegisterUserUseCase
 import ru.dedmos.fitnesstracker.domain.User
 import javax.inject.Inject
@@ -16,14 +17,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RegistrationViewModel @Inject constructor(
-    private val addUser: RegisterUserUseCase
+    private val addUser: RegisterUserUseCase,
+    private val getUserByLogin: GetUserByLoginUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(RegistrationState())
     val state = _state.asStateFlow()
 
     fun processCommands(command: RegistrationCommands){
         when(command){
-            RegistrationCommands.Continue -> {
+            is RegistrationCommands.Continue -> {
                 val state = _state.value
 
                 if (state.password != state.repeatPassword) {
@@ -32,25 +34,35 @@ class RegistrationViewModel @Inject constructor(
                     }
                     return
                 }
-
-                _state.update {
-                    it.copy(equalsPassword = true)
-                }
-
                 viewModelScope.launch {
-                    val user = User(
-                        login = state.login,
-                        name = state.name,
-                        password = state.password,
-                        male = state.male
-                    )
+                    var user = getUserByLogin(_state.value.login)
+                    if(user != null){
+                        _state.update {
+                            it.copy(errorLogin = true)
+                        }
+                    }else if(state.login.isBlank() || state.name.isBlank() || state.password.isBlank()
+                        || state.male == null){
+                        _state.update{
+                            it.copy(emptyData = true)
+                        }
 
-                    addUser(user)
+                    }else{
+                        user = User(
+                                login = state.login.trim(),
+                                name = state.name.trim(),
+                                password = state.password.trim(),
+                                male = state.male
+                            )
+
+                        addUser(user)
+                        command.onSucces()
+                    }
+
                 }
             }
             is RegistrationCommands.InputLogin -> {
                 _state.update {
-                    it.copy(login = command.login)
+                    it.copy(login = command.login, errorLogin = false)
                 }
             }
             is RegistrationCommands.InputName -> {
@@ -60,12 +72,12 @@ class RegistrationViewModel @Inject constructor(
             }
             is RegistrationCommands.InputPassword -> {
                 _state.update {
-                    it.copy(password = command.password)
+                    it.copy(password = command.password, equalsPassword = true)
                 }
             }
             is RegistrationCommands.InputRepeatPassword ->{
                 _state.update {
-                    it.copy(repeatPassword = command.password)
+                    it.copy(repeatPassword = command.password,equalsPassword = true)
                 }
             }
             is RegistrationCommands.SelectMale -> {
@@ -98,7 +110,7 @@ sealed interface RegistrationCommands{
     data class InputPassword(val password: String): RegistrationCommands
     data class InputRepeatPassword(val password: String): RegistrationCommands
     data class SelectMale(val male: Male): RegistrationCommands
-    data object Continue : RegistrationCommands
+    data class Continue(val onSucces : ()->Unit) : RegistrationCommands
 
 }
 
@@ -107,6 +119,8 @@ data class RegistrationState(
     val name: String = "",
     val password: String = "",
     val repeatPassword: String = "",
-    val male: Male = Male.MAN,
-    val equalsPassword: Boolean = true
+    val male: Male? = null,
+    val equalsPassword: Boolean = true,
+    val errorLogin: Boolean = false,
+    val emptyData: Boolean = false
 )

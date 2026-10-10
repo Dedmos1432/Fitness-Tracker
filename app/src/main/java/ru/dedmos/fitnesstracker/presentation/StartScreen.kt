@@ -44,20 +44,13 @@ fun StartScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Spacer(modifier = Modifier.height(300.dp))
 
-            Column(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ){
-
+                Spacer(modifier = Modifier.weight(1f))
                 Icon(
                     painter = painterResource(R.drawable.logo),
                     contentDescription = "Logo"
                 )
                 Spacer(modifier = Modifier.height(56.dp))
-
                 Text(
                     text = "Лучший фитнес трекер в ДВФУ",
                     fontWeight = FontWeight.Bold,
@@ -65,9 +58,6 @@ fun StartScreen(
                     textAlign = TextAlign.Center,
                     color = Color.Black
                 )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
                 Text(
                     text = "Созданный студнетом",
                     fontWeight = FontWeight.W400,
@@ -75,16 +65,7 @@ fun StartScreen(
                     textAlign = TextAlign.Center,
                     color = Color(0xFF3C3C43)
                 )
-
-            }
-            Spacer(modifier = Modifier.height(93.dp))
-
-            Column(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Bottom
-
-            ) {
+                Spacer(modifier = Modifier.weight(1f))
                 Button(
                     onClick = onRegistration,
                     shape = RoundedCornerShape(15.dp),
@@ -112,7 +93,8 @@ fun StartScreen(
                     color = Color(0xFF007AFF)
                 )
                 Spacer(modifier = Modifier.height(46.dp))
-            }
+
+
 
         }
     }

@@ -4,6 +4,7 @@ package ru.dedmos.fitnesstracker.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +45,8 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     viewModel: MainScreenViewModel = hiltViewModel(),
     openActivity: (Int) -> Unit,
-    addActivity: () -> Unit
+    addActivity: () -> Unit,
+    toProfile: ()-> Unit
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -77,12 +79,13 @@ fun MainScreen(
                     BottomTab(
                         label = "Активности",
                         selected = true,
-                        onClick = {  }
                     )
                     BottomTab(
                         label = "Профиль",
                         selected = false,
-                        onClick = {}
+                        onClick = {
+                            toProfile()
+                        }
                     )
                 }
             }
@@ -153,10 +156,10 @@ fun MainScreen(
 }
 
 @Composable
-private fun BottomTab(
+fun BottomTab(
     label: String,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit = {}
 ) {
     val color = if (selected) AccentBlue else Color.Gray
     Column(
@@ -170,6 +173,9 @@ private fun BottomTab(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
+            modifier = Modifier.clickable{
+                onClick()
+            },
             text = label,
             fontSize = 10.sp,
             fontWeight = FontWeight.W500,

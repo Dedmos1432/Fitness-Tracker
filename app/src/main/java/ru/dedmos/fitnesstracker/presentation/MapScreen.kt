@@ -83,6 +83,16 @@ fun MapScreen(
     val context = LocalContext.current
     val state = viewModel.state.collectAsState()
 
+
+    var isNavBack by remember {mutableStateOf(false) }
+
+    val handleBAck = {
+        if(!isNavBack){
+            isNavBack = true
+            onBack()
+        }
+    }
+
     val locationSettingsLauncher =
         rememberLauncherForActivityResult(
             ActivityResultContracts.StartIntentSenderForResult()
@@ -228,7 +238,7 @@ fun MapScreen(
                             modifier = Modifier
                                 .padding(start = 8.dp)
                                 .clickable {
-                                    onBack()
+                                    handleBAck()
                                 },
                             imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
                             contentDescription = "back",
@@ -247,8 +257,6 @@ fun MapScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-
-            // Карта + центральная метка
             Box(
                 modifier = Modifier.fillMaxSize()
             ) {
@@ -504,7 +512,7 @@ fun MapScreen(
                     Button(
                         onClick = {
                             viewModel.processCommands(MapCommands.Finish)
-                            onBack()
+                            handleBAck()
                         },
 
                         colors = ButtonDefaults.buttonColors(

@@ -1,5 +1,4 @@
 package ru.dedmos.fitnesstracker.di
-
 import android.content.Context
 import androidx.room.Room
 import dagger.Binds
@@ -13,11 +12,8 @@ import ru.dedmos.fitnesstracker.data.ActivityDataBase
 import ru.dedmos.fitnesstracker.data.ActivityRepositoryImpl
 import ru.dedmos.fitnesstracker.data.SettingsRepositoryImpl
 import ru.dedmos.fitnesstracker.data.UserDao
-import ru.dedmos.fitnesstracker.data.UserDataBase
-import ru.dedmos.fitnesstracker.data.UserRepositoryImpl
 import ru.dedmos.fitnesstracker.domain.ActivityRepository
 import ru.dedmos.fitnesstracker.domain.SettingsRepository
-import ru.dedmos.fitnesstracker.domain.UserRepository
 import javax.inject.Singleton
 
 
@@ -31,11 +27,7 @@ interface DataModule {
         imp: ActivityRepositoryImpl
     ): ActivityRepository
 
-    @Singleton
-    @Binds
-    fun bindUserRepo(
-        imp: UserRepositoryImpl
-    ): UserRepository
+
 
 
     @Singleton
@@ -48,18 +40,7 @@ interface DataModule {
 
     companion object{
 
-        @Singleton
-        @Provides
-        fun provideUserDataBase(
-            @ApplicationContext context: Context
-        ): UserDataBase{
-            return Room.databaseBuilder(
-                context = context,
-                klass = UserDataBase::class.java,
-                name = "user.db"
-            ).fallbackToDestructiveMigration(dropAllTables = true).build()
 
-        }
         @Singleton
         @Provides
         fun provideDataBase(
@@ -82,8 +63,8 @@ interface DataModule {
 
         @Singleton
         @Provides
-        fun provideUserDao(userDataBase: UserDataBase): UserDao{
-            return userDataBase.getDao()
+        fun provideUserDao(activityDataBase: ActivityDataBase): UserDao{
+            return activityDataBase.userDao()
         }
 
     }

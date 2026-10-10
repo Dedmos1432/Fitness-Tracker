@@ -49,16 +49,14 @@ class ActivityRepositoryImpl @Inject constructor(
         activityDao.setComments(comments,id)
     }
 
-    private val loginKey = stringPreferencesKey("login")
 
-    private val passwordKey = stringPreferencesKey("password")
 
 
     override suspend fun addUser(user: User) {
         userDao.addUser(user.toEntity()).also {
             context.dataStore.edit {preferences ->
-                preferences[loginKey] = user.login
-                preferences[passwordKey] = user.password
+                preferences[DataStoreManager.LOGIN_KEY] = user.login
+                preferences[DataStoreManager.PASSWORD_KEY] = user.password
             }
 
         }
@@ -67,15 +65,15 @@ class ActivityRepositoryImpl @Inject constructor(
 
     override fun getCurrentUser() : Flow<User?> {
         return context.dataStore.data.map {
-            userDao.getUserByLogin(it[loginKey] ?: " ")?.toDbModel()
+            userDao.getUserByLogin(it[DataStoreManager.LOGIN_KEY] ?: " ")?.toDbModel()
         }
 
     }
 
     override suspend fun logout(){
         context.dataStore.edit {preferences ->
-            preferences[loginKey] = ""
-            preferences[passwordKey] = ""
+            preferences[DataStoreManager.LOGIN_KEY] = ""
+            preferences[DataStoreManager.PASSWORD_KEY] = ""
         }
 
     }
@@ -89,12 +87,27 @@ class ActivityRepositoryImpl @Inject constructor(
     override suspend fun login(
         login: String,
         password: String
-    ): User? {
-        return userDao.login(login,password)?.toDbModel().also {
-            context.dataStore.edit {preferences ->
-                preferences[loginKey] = login
-                preferences[passwordKey] = password
-            }
+    ) {
+        context.dataStore.edit {preferences ->
+            preferences[DataStoreManager.LOGIN_KEY] = login
+            preferences[DataStoreManager.PASSWORD_KEY] = password
+
         }
+    }
+
+    override suspend fun setLogin(login: String, id: Int) {
+        userDao.setLogin(login,id)
+    }
+
+    override suspend fun setNickname(name: String, id: Int) {
+        userDao.setNickname(name,id)
+    }
+
+    override suspend fun getAllLogins(): List<String> {
+        return  userDao.getAllLogins()
+    }
+
+    override suspend fun setPassword(password: String, id: Int) {
+        userDao.setPassword(password,id)
     }
 }
