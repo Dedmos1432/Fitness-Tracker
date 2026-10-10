@@ -8,20 +8,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.dedmos.fitnesstracker.R
 import ru.dedmos.fitnesstracker.domain.Activity
+import ru.dedmos.fitnesstracker.presentation.formatters.durationText
+import ru.dedmos.fitnesstracker.presentation.formatters.relativeDateText
 import ru.dedmos.fitnesstracker.presentation.mappers.titleRes
-import ru.dedmos.fitnesstracker.utils.DateFormatter
-
-private val SecondaryTextColor = Color(60, 60, 67).copy(alpha = 0.6f)
+import ru.dedmos.fitnesstracker.presentation.ui.theme.LocalAppColors
 
 @Composable
 fun ActivityCard(
@@ -29,11 +29,13 @@ fun ActivityCard(
     onClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val appColors = LocalAppColors.current
+
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick(activity.id) },
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
@@ -43,10 +45,10 @@ fun ActivityCard(
                 fontSize = 22.sp
             )
             Text(
-                text = DateFormatter.formatSecToMinAndHour(activity.timer),
+                text = durationText(activity.timer),
                 fontWeight = FontWeight.W400,
                 fontSize = 15.sp,
-                color = SecondaryTextColor
+                color = appColors.secondaryText
             )
             Row(
                 modifier = Modifier
@@ -60,10 +62,10 @@ fun ActivityCard(
                     fontSize = 15.sp
                 )
                 Text(
-                    text = DateFormatter.formatDateToString(activity.createdAt),
+                    text = relativeDateText(activity.createdAt),
                     fontWeight = FontWeight.W400,
                     fontSize = 15.sp,
-                    color = SecondaryTextColor
+                    color = appColors.secondaryText
                 )
             }
         }

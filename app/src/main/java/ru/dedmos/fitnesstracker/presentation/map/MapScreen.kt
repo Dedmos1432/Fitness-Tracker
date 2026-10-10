@@ -38,6 +38,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,10 +80,10 @@ import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 import ru.dedmos.fitnesstracker.R
 import ru.dedmos.fitnesstracker.domain.ActivityType
+import ru.dedmos.fitnesstracker.presentation.formatters.durationText
 import ru.dedmos.fitnesstracker.presentation.mappers.activeTitleRes
-import ru.dedmos.fitnesstracker.utils.DateFormatter
+import ru.dedmos.fitnesstracker.presentation.ui.theme.LocalAppColors
 
-private val AccentBlue = Color(0xFF007AFF)
 private const val DEFAULT_ZOOM = 16.2
 private const val MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
 
@@ -166,7 +167,7 @@ fun MapScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Новая активность",
+                        text = stringResource(R.string.map_title),
                         fontWeight = FontWeight.W600,
                         fontSize = 17.sp
                     )
@@ -178,8 +179,8 @@ fun MapScreen(
                                 .padding(start = 8.dp)
                                 .clickable { onBack() },
                             imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
-                            contentDescription = "back",
-                            tint = AccentBlue
+                            contentDescription = stringResource(R.string.cd_back),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -264,7 +265,7 @@ private fun BoxScope.ActivityMap(
 
     if (state is MapScreenState.Initial) {
         Text(
-            text = "📍",
+            text = stringResource(R.string.map_current_position),
             modifier = Modifier.align(Alignment.Center),
             fontSize = 40.sp
         )
@@ -281,7 +282,7 @@ private fun BoxScope.InitialBottomSheet(
         Spacer(modifier = Modifier.weight(1f))
 
         Text(
-            text = "Погнали? :)",
+            text = stringResource(R.string.map_ready_question),
             fontWeight = FontWeight.W600,
             fontSize = 22.sp
         )
@@ -310,12 +311,14 @@ private fun BoxScope.InitialBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 22.dp),
             onClick = onStart,
-            colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary
+            ),
             shape = RoundedCornerShape(10.dp)
         ) {
             Text(
                 modifier = Modifier.padding(vertical = 7.dp),
-                text = "Старт",
+                text = stringResource(R.string.action_start),
                 fontWeight = FontWeight.W600,
                 fontSize = 17.sp,
                 textAlign = TextAlign.Center
@@ -355,7 +358,7 @@ private fun BoxScope.ActiveActivityBottomSheet(
                 fontSize = 24.sp
             )
             Text(
-                text = DateFormatter.formatDuration(state.time),
+                text = durationText(state.time),
                 fontWeight = FontWeight.W400,
                 fontSize = 24.sp
             )
@@ -363,14 +366,16 @@ private fun BoxScope.ActiveActivityBottomSheet(
 
         Button(
             onClick = onFinish,
-            colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary
+            ),
             shape = CircleShape,
             modifier = Modifier.size(70.dp)
         ) {
             Icon(
                 imageVector = Icons.Default.Flag,
-                tint = Color.White,
-                contentDescription = "Finish"
+                tint = MaterialTheme.colorScheme.onPrimary,
+                contentDescription = stringResource(R.string.cd_finish)
             )
         }
 
@@ -388,7 +393,7 @@ private fun BottomSheet(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp))
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 24.dp)
             .pointerInput(Unit) {
                 detectDragGestures { change, _ -> change.consume() }

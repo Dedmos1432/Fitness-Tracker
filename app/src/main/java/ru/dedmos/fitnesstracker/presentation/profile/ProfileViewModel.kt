@@ -17,7 +17,7 @@ import javax.inject.Inject
 class ProfileViewModel @Inject constructor(
     getCurrentUser: GetCurrentUserUseCase,
     private val updateProfile: UpdateProfileUseCase,
-    private val logout: LogoutUseCase
+    private val logout: LogoutUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())

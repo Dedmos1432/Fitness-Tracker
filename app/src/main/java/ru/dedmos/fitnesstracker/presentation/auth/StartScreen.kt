@@ -16,14 +16,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,32 +48,33 @@ fun StartScreen(
             Spacer(modifier = Modifier.weight(1f))
             Icon(
                 painter = painterResource(R.drawable.logo),
-                contentDescription = "Logo"
+                contentDescription = stringResource(R.string.cd_logo)
             )
             Spacer(modifier = Modifier.height(56.dp))
             Text(
-                text = "Лучший фитнес трекер в ДВФУ",
+                text = stringResource(R.string.start_tagline),
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
-                textAlign = TextAlign.Center,
-                color = Color.Black
+                textAlign = TextAlign.Center
             )
             Text(
-                text = "Созданный студентом",
+                text = stringResource(R.string.start_subtitle),
                 fontWeight = FontWeight.W400,
                 fontSize = 15.sp,
                 textAlign = TextAlign.Center,
-                color = Color(0xFF3C3C43)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.weight(1f))
             Button(
                 onClick = onRegistration,
                 shape = RoundedCornerShape(15.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             ) {
                 Text(
                     modifier = Modifier.padding(horizontal = 68.dp, vertical = 14.dp),
-                    text = "Зарегистрироваться",
+                    text = stringResource(R.string.start_register),
                     fontWeight = FontWeight.W600,
                     fontSize = 17.sp,
                     textAlign = TextAlign.Center
@@ -85,11 +87,11 @@ fun StartScreen(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }
                 ),
-                text = "Уже есть аккаунт?",
+                text = stringResource(R.string.start_have_account),
                 fontWeight = FontWeight.W600,
                 fontSize = 17.sp,
                 textAlign = TextAlign.Center,
-                color = Color(0xFF007AFF)
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(46.dp))
         }

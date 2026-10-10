@@ -9,12 +9,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.dedmos.fitnesstracker.domain.Male
 import ru.dedmos.fitnesstracker.domain.User
+import ru.dedmos.fitnesstracker.domain.usecase.session.LoginUseCase
 import ru.dedmos.fitnesstracker.domain.usecase.user.RegisterUserUseCase
 import javax.inject.Inject
 
 @HiltViewModel
 class RegistrationViewModel @Inject constructor(
-    private val registerUser: RegisterUserUseCase
+    private val registerUser: RegisterUserUseCase,
+    private val login: LoginUseCase
+
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RegistrationState())
@@ -63,7 +66,10 @@ class RegistrationViewModel @Inject constructor(
                     male = requireNotNull(current.male)
                 )
             )
-            if (registered) onSuccess() else _state.update { it.copy(isLoginTaken = true) }
+            if (registered){
+                onSuccess()
+                login(current.login,current.password)
+            } else _state.update { it.copy(isLoginTaken = true) }
         }
     }
 }

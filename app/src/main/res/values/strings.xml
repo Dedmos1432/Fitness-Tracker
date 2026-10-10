@@ -2,14 +2,62 @@
     <string name="app_name">FitnessTracker</string>
     <string name="description">Нажимая на кнопку, вы соглашаетесь с политикой конфиденциальности и обработки персональных данных, а также принимаете пользовательское соглашение</string>
 
+    <string name="action_start">Старт</string>
+    <string name="action_continue">Продолжить</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_apply">Принять</string>
+    <string name="action_logout">Выйти</string>
+    <string name="cd_back">Назад</string>
+    <string name="cd_finish">Завершить</string>
+    <string name="cd_logo">Логотип</string>
+
+    <string name="nav_activities">Активности</string>
+    <string name="nav_profile">Профиль</string>
+
+    <string name="activities_title">Активности</string>
+    <string name="activities_empty_title">Время потренить</string>
+    <string name="activities_empty_subtitle">Нажимай на кнопку ниже и начинаем трекать активность</string>
+
     <string name="activity_type_run">Бег</string>
     <string name="activity_type_bicycle">Велосипед</string>
     <string name="activity_type_run_active">Бег</string>
     <string name="activity_type_bicycle_active">На велосипеде</string>
-
     <string name="activity_distance_km">%1$.2f км</string>
     <string name="activity_time_range">Старт %1$s · Финиш %2$s</string>
     <string name="activity_comment">Комментарий</string>
+    <string name="activity_just_now">Только что</string>
+    <string name="activity_hours_ago">%1$d ч назад</string>
+
+    <string name="login_title">Войти</string>
+    <string name="login_placeholder">Логин</string>
+    <string name="password_placeholder">Пароль</string>
+    <string name="login_invalid_credentials">Неверный логин или пароль</string>
+
+    <string name="registration_title">Регистрация</string>
+    <string name="registration_login_taken">Такой логин уже существует</string>
+    <string name="registration_name_placeholder">Имя или никнейм</string>
+    <string name="registration_repeat_password_placeholder">Повторите пароль</string>
+    <string name="registration_passwords_mismatch">Пароли не совпадают</string>
+    <string name="registration_empty_fields">Заполните все поля</string>
+    <string name="registration_gender">Пол</string>
+
+    <string name="start_tagline">Лучший фитнес трекер в ДВФУ</string>
+    <string name="start_subtitle">Созданный студентом</string>
+    <string name="start_register">Зарегистрироваться</string>
+    <string name="start_have_account">Уже есть аккаунт?</string>
+
+    <string name="map_title">Новая активность</string>
+    <string name="map_ready_question">Погнали? :)</string>
+    <string name="map_current_position">📍</string>
+
+    <string name="profile_title">Профиль</string>
+    <string name="profile_login_taken">Такой логин уже занят</string>
+    <string name="profile_change_password">Изменить пароль</string>
+
+    <string name="change_password_title">Изменить пароль</string>
+    <string name="change_password_old">Старый пароль</string>
+    <string name="change_password_new">Новый пароль</string>
+    <string name="change_password_wrong_old">Неверный старый пароль</string>
 
     <string name="gender_male">Мужской</string>
     <string name="gender_female">Женский</string>

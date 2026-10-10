@@ -2,7 +2,6 @@
 
 package ru.dedmos.fitnesstracker.presentation.activityinfo
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +17,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,10 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ru.dedmos.fitnesstracker.R
+import ru.dedmos.fitnesstracker.presentation.formatters.durationText
+import ru.dedmos.fitnesstracker.presentation.formatters.relativeDateText
 import ru.dedmos.fitnesstracker.presentation.mappers.titleRes
-import ru.dedmos.fitnesstracker.utils.DateFormatter
-
-private val SecondaryTextColor = Color(60, 60, 67).copy(alpha = 0.6f)
+import ru.dedmos.fitnesstracker.presentation.ui.theme.LocalAppColors
 
 @Composable
 fun InfoScreen(
@@ -49,13 +50,16 @@ fun InfoScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val activity = state.activity
+    val appColors = LocalAppColors.current
 
     Scaffold(
         modifier = modifier,
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 title = {
                     Text(
                         text = activity?.let { stringResource(it.type.titleRes()) } ?: "",
@@ -69,8 +73,8 @@ fun InfoScreen(
                             .padding(start = 8.dp)
                             .clickable { viewModel.saveComment(onBack) },
                         imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
-                        contentDescription = "back",
-                        tint = Color(0xFF007AFF)
+                        contentDescription = stringResource(R.string.cd_back),
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             )
@@ -91,16 +95,16 @@ fun InfoScreen(
                 fontSize = 22.sp
             )
             Text(
-                text = DateFormatter.formatDateToString(activity.createdAt),
+                text = relativeDateText(activity.createdAt),
                 fontWeight = FontWeight.W400,
                 fontSize = 15.sp,
-                color = SecondaryTextColor
+                color = appColors.secondaryText
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 modifier = Modifier.padding(bottom = 5.dp),
-                text = DateFormatter.formatSecToMinAndHour(activity.timer),
+                text = durationText(activity.timer),
                 fontWeight = FontWeight.W600,
                 fontSize = 22.sp
             )
@@ -108,7 +112,7 @@ fun InfoScreen(
                 text = stringResource(R.string.activity_time_range, activity.start, activity.finish),
                 fontWeight = FontWeight.W400,
                 fontSize = 15.sp,
-                color = SecondaryTextColor
+                color = appColors.secondaryText
             )
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -122,10 +126,10 @@ fun InfoScreen(
                     fontSize = 15.sp
                 )
                 Text(
-                    text = DateFormatter.formatDateToString(activity.createdAt),
+                    text = relativeDateText(activity.createdAt),
                     fontWeight = FontWeight.W400,
                     fontSize = 15.sp,
-                    color = SecondaryTextColor
+                    color = appColors.secondaryText
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))
@@ -133,15 +137,19 @@ fun InfoScreen(
             TextField(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(color = Color(120, 120, 128).copy(alpha = 0.16f)),
+                    .background(color = appColors.surfaceVariant),
                 onValueChange = viewModel::onCommentChange,
                 value = state.comment,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent
+                ),
                 placeholder = {
                     Text(
                         text = stringResource(R.string.activity_comment),
                         fontWeight = FontWeight.W400,
                         fontSize = 17.sp,
-                        color = SecondaryTextColor
+                        color = appColors.secondaryText
                     )
                 }
             )

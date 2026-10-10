@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.FitnessTracker" parent="android:Theme.Material.Light.NoActionBar" />
+    <!--
+      Базовая Android-тема нужна только до старта Compose: цвета и типографику
+      задаёт FitnessTrackerTheme. Родитель Material.Light доступен с API 21,
+      поэтому используется он, а не DeviceDefault.DayNight (API 29).
+    -->
+    <style name="Theme.FitnessTracker" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

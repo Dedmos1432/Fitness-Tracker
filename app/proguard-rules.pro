@@ -1,21 +1,26 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Правила ProGuard/R8 для release-сборки.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Сохраняем имена полей сериализуемых data-классов, которые читает Room через reflection-подобные
+# обращения (generated-код использует их по имени) — иначе R8 может переименовать колонки.
+-keepclassmembers class ru.dedmos.fitnesstracker.data.local.entity.** { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Enum'ы конвертируются по имени константы, а `valueOf` работает по строке — имена должны сохраниться.
+-keepclassmembers enum ru.dedmos.fitnesstracker.domain.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Hilt/Dagger генерирует код, который R8 обычно разбирает сам, но предупреждения лучше отключить.
+-dontwarn dagger.hilt.**
+
+# MapLibre использует JNI и reflection — без этого карта падает в release.
+-keep class org.maplibre.** { *; }
+-dontwarn org.maplibre.**
+
+# Play Services Location обращается к классам через reflection.
+-keep class com.google.android.gms.location.** { *; }
+-dontwarn com.google.android.gms.**
+
+# Информация для читаемых стектрейсов из отчётов о падениях.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

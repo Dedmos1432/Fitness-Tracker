@@ -2,7 +2,6 @@
 
 package ru.dedmos.fitnesstracker.presentation.auth
 
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +22,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -48,6 +48,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ru.dedmos.fitnesstracker.R
 import ru.dedmos.fitnesstracker.domain.Male
 import ru.dedmos.fitnesstracker.presentation.mappers.titleRes
+
+private val GENDER_OPTIONS = listOf(Male.WOMAN, Male.MAN)
 
 @Composable
 fun RegistrationScreen(
@@ -77,8 +79,8 @@ fun RegistrationScreen(
                             .clickable { handleBack() }
                             .padding(start = 9.dp),
                         imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
-                        contentDescription = "back",
-                        tint = Color(0xFF007AFF)
+                        contentDescription = stringResource(R.string.cd_back),
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 },
                 title = { Text(text = "") }
@@ -93,7 +95,7 @@ fun RegistrationScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Регистрация",
+                text = stringResource(R.string.registration_title),
                 fontWeight = FontWeight.Bold,
                 fontSize = 34.sp
             )
@@ -108,7 +110,7 @@ fun RegistrationScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onValueChange = { viewModel.processCommand(RegistrationCommand.InputLogin(it)) },
                     value = state.login,
-                    placeholder = { Text(text = "Логин") },
+                    placeholder = { Text(text = stringResource(R.string.login_placeholder)) },
                     isError = state.isLoginTaken,
                     shape = RoundedCornerShape(8.dp),
                     colors = TextFieldDefaults.colors(
@@ -117,14 +119,16 @@ fun RegistrationScreen(
                     )
                 )
                 if (state.isLoginTaken) {
-                    Text(text = "Такой логин уже существует", color = Color.Red, fontSize = 14.sp)
+                    ErrorText(stringResource(R.string.registration_login_taken))
                 }
 
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
                     onValueChange = { viewModel.processCommand(RegistrationCommand.InputName(it)) },
                     value = state.name,
-                    placeholder = { Text(text = "Имя или никнейм") },
+                    placeholder = {
+                        Text(text = stringResource(R.string.registration_name_placeholder))
+                    },
                     shape = RoundedCornerShape(8.dp),
                     colors = TextFieldDefaults.colors(
                         focusedIndicatorColor = Color.Transparent,
@@ -136,7 +140,7 @@ fun RegistrationScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onValueChange = { viewModel.processCommand(RegistrationCommand.InputPassword(it)) },
                     value = state.password,
-                    placeholder = { Text(text = "Пароль") },
+                    placeholder = { Text(text = stringResource(R.string.password_placeholder)) },
                     visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(8.dp),
                     colors = TextFieldDefaults.colors(
@@ -151,7 +155,9 @@ fun RegistrationScreen(
                         viewModel.processCommand(RegistrationCommand.InputRepeatedPassword(it))
                     },
                     value = state.repeatedPassword,
-                    placeholder = { Text(text = "Повторите пароль") },
+                    placeholder = {
+                        Text(text = stringResource(R.string.registration_repeat_password_placeholder))
+                    },
                     visualTransformation = PasswordVisualTransformation(),
                     isError = !state.passwordsMatch,
                     shape = RoundedCornerShape(8.dp),
@@ -161,10 +167,10 @@ fun RegistrationScreen(
                     )
                 )
                 if (!state.passwordsMatch) {
-                    Text(text = "Пароли не совпадают", color = Color.Red, fontSize = 14.sp)
+                    ErrorText(stringResource(R.string.registration_passwords_mismatch))
                 }
                 if (state.hasEmptyFields) {
-                    Text(text = "Заполните все поля", color = Color.Red, fontSize = 14.sp)
+                    ErrorText(stringResource(R.string.registration_empty_fields))
                 }
             }
 
@@ -174,7 +180,11 @@ fun RegistrationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = "Пол", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text(
+                    text = stringResource(R.string.registration_gender),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp
+                )
                 Box {
                     Text(
                         modifier = Modifier
@@ -213,11 +223,13 @@ fun RegistrationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { viewModel.processCommand(RegistrationCommand.Submit(onRegistered)) },
                 shape = RoundedCornerShape(15.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             ) {
                 Text(
                     modifier = Modifier.padding(horizontal = 68.dp, vertical = 14.dp),
-                    text = "Продолжить",
+                    text = stringResource(R.string.action_continue),
                     fontWeight = FontWeight.W600,
                     fontSize = 17.sp,
                     textAlign = TextAlign.Center
@@ -234,15 +246,18 @@ fun RegistrationScreen(
                 fontWeight = FontWeight.W400,
                 fontSize = 15.sp,
                 textAlign = TextAlign.Center,
-                color = Color(0x993C3C43)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Icon(
                 painter = painterResource(R.drawable.logo2),
-                contentDescription = ""
+                contentDescription = null
             )
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
 
-private val GENDER_OPTIONS = listOf(Male.WOMAN, Male.MAN)
+@Composable
+private fun ErrorText(text: String) {
+    Text(text = text, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
+}

@@ -22,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -32,15 +33,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import ru.dedmos.fitnesstracker.R
 import ru.dedmos.fitnesstracker.domain.Activity
-
-private val AccentBlue = Color(0xFF007AFF)
 
 @Composable
 fun MainScreen(
@@ -54,14 +54,16 @@ fun MainScreen(
 
     Scaffold(
         modifier = modifier,
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 title = {
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = "Активности",
+                        text = stringResource(R.string.activities_title),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -108,11 +110,13 @@ fun MainScreen(
                     .padding(vertical = 16.dp),
                 onClick = onStartActivity,
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             ) {
                 Text(
                     modifier = Modifier.padding(vertical = 7.dp),
-                    text = "Старт",
+                    text = stringResource(R.string.action_start),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.W400
                 )
@@ -130,7 +134,7 @@ private fun EmptyActivitiesHint(modifier: Modifier = Modifier) {
     ) {
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = "Время потренить",
+            text = stringResource(R.string.activities_empty_title),
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -138,7 +142,7 @@ private fun EmptyActivitiesHint(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = "Нажимай на кнопку ниже и начинаем трекать активность",
+            text = stringResource(R.string.activities_empty_subtitle),
             fontSize = 16.sp,
             fontWeight = FontWeight.W400,
             textAlign = TextAlign.Center
@@ -161,12 +165,12 @@ fun BottomNavigation(
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             BottomTab(
-                label = "Активности",
+                label = stringResource(R.string.nav_activities),
                 selected = !isProfileSelected,
                 onClick = onActivitiesClick
             )
             BottomTab(
-                label = "Профиль",
+                label = stringResource(R.string.nav_profile),
                 selected = isProfileSelected,
                 onClick = onProfileClick
             )
@@ -180,7 +184,7 @@ private fun BottomTab(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val color = if (selected) AccentBlue else Color.Gray
+    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(
             modifier = Modifier

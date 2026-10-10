@@ -1,5 +1,6 @@
 package ru.dedmos.fitnesstracker.domain.usecase.user
 
+import ru.dedmos.fitnesstracker.domain.SessionRepository
 import ru.dedmos.fitnesstracker.domain.UserRepository
 import javax.inject.Inject
 
@@ -9,7 +10,8 @@ sealed interface UpdateProfileResult {
 }
 
 class UpdateProfileUseCase @Inject constructor(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val sessionRepository: SessionRepository
 ) {
     suspend operator fun invoke(
         userId: Int,
@@ -21,6 +23,7 @@ class UpdateProfileUseCase @Inject constructor(
 
         userRepository.updateLogin(login, userId)
         userRepository.updateName(name, userId)
+        sessionRepository.login(login)
         return UpdateProfileResult.Success
     }
 }
