@@ -56,6 +56,6 @@ abstract class DataModule {
             @ApplicationContext context: Context
         ): DataStore<Preferences> = context.dataStore
 
-        private const val DATABASE_NAME = "activity.db"
+            private const val DATABASE_NAME = "activity.db"
     }
 }
